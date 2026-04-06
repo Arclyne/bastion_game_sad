@@ -159,7 +159,7 @@
   v0.8 & 01/12/2026 & Vistas de ejecución V-09 (inicio de sesión con segundo factor y verificación del token) y V-10 (sala privada hasta el inicio de la partida). Con ellas, cada interfaz crítica de 4.2 tiene su diagrama de secuencia. En 4.2, la interfaz 4 suma \texttt{CompleteLogIn} y el segundo factor, y la 3 dice que la sala pasa al siguiente miembro cuando sale el anfitrión.\\\hline
   v0.9 & 04/12/2026 & Alineación con el código de Arclyne/bastion del 03/12/2026. Los casos de uso se renumeran a los 27 de los requisitos. C-08 ya está construido, con el correo por SMTP y el segundo factor TOTP. Se agregan ADR-010 a ADR-015. La tabla 4.1 toma los recuentos del código, y 4.2 pasa a siete interfaces: se suman \texttt{IReportService} e \texttt{IRegistrationService}, y \texttt{ITwoFactorService} entra en la 4. V-01 a V-08 usan los diagramas de Enterprise Architect de la rama main de este repositorio, y cada ficha anota su desfase con el código. Se agrega V-11, de reportes y strikes. Cada referencia que podía leerse de dos formas nombra ahora su componente. EV-01 y EV-02 se regeneran (1\,308 pruebas y 7 de 9 reglas), y se agrega EV-03, de las traducciones del cliente. La tabla 4.3 pasa a reglas de comunicación entre componentes. El glosario suma «Base de datos» y «Código», y el código se cita por su fecha. Se cierran R-07 y R-14, se agregan R-16 a R-23, y R-08 queda sin paquetes vulnerables.\\\hline
   v0.10 & 04/12/2026 & Análisis de contexto completo, a partir del Hito 1. Hay seis ADR prioritarias: ADR-010 a ADR-012 pasan a complementarias, y ADR-013 atiende también ASR-04. La tabla 7.1 cita las mismas ADR que el índice, y EV-04 y EV-05 registran las pruebas en vivo del 29/11 y del 30/11/2026. La frontera (2.1) justifica cada elemento. Cada interesado dice cómo influye en la arquitectura, y cada preocupación, su consecuencia. Se suman las dependencias (DEP), CON-07, CON-12, las tensiones (2.7) y las preguntas abiertas (2.8). Cada escenario dice de dónde viene, por qué importa y cómo se comprueba. QAS-05, QAS-06 y QAS-12 pasan a Fiabilidad, y QAS-07, a Adecuación funcional. El árbol de utilidad justifica la importancia y la sensibilidad: QAS-04 pasa a (M, B), QAS-09 a (M, A) y QAS-11 a (A, M). Se registran las características descartadas. Cada ASR dice por qué es arquitectónico, ASR-02 limita los 500 ms a las jugadas y una tabla lleva de los drivers a los ASR. Se retiran STK-16, STK-18 y la condición del alojamiento en GitHub, que no cambiaban la arquitectura. QAS-09 y QAS-10 ya no nombran componentes, y las decisiones del equipo se citan sin sus claves internas.\\\hline
-  v0.11 & 04/12/2026 & Lenguaje de las secciones 1 a 7 revisado: oraciones más cortas, menos identificadores por oración, términos unificados y un glosario que explica las palabras técnicas. Cada ficha ADR dice en oraciones simples qué se gana y qué cuesta, y ADR-002 limita los 500 ms a las jugadas. Las interfaces de 4.2 y las reglas de 4.3 llevan número, porque el resto del documento las cita así. Se agregan TEN-09 (tiempo de inicio de sesión contra el costo del resumen de contraseñas), R-24 (el puerto del segundo factor solo sirve para TOTP) y la disponibilidad entre las características descartadas. QAS-02 mide solo la autenticidad, y QAS-06 ya no describe la solución. DEP-01, Q-05, ADR-014 y la tabla 7.1 dejan de contradecir a las decisiones y a las evidencias. Las funciones clave y la tabla de drivers dicen qué ASR alimentan, y el índice de decisiones explica su orden.\\\hline
+  v0.11 & 04/12/2026 & Lenguaje de las secciones 1 a 7 revisado: oraciones más cortas, menos identificadores por oración, términos unificados y un glosario que explica las palabras técnicas. Cada ficha ADR dice en oraciones simples qué se gana y qué cuesta, y ADR-002 limita los 500 ms a las jugadas. Las interfaces de 4.2 y las reglas de 4.3 llevan número, porque el resto del documento las cita así. Se agregan TEN-09 (tiempo de inicio de sesión contra el costo del resumen de contraseñas), R-24 (el puerto del segundo factor solo sirve para TOTP) y la disponibilidad entre las características descartadas. QAS-02 mide solo la autenticidad, y QAS-06 ya no describe la solución. DEP-01, Q-05, ADR-014 y la tabla 7.1 dejan de contradecir a las decisiones y a las evidencias. Las funciones clave y la tabla de drivers dicen qué ASR alimentan, y el índice de decisiones explica su orden. V-09, V-10 y V-11 pasan de TikZ a Enterprise Architect, con los mismos pasos y fragmentos.\\\hline
 \end{xltabular}
 
 \subsection{Resumen de la arquitectura}
@@ -1096,589 +1096,84 @@ Cada regla dice con qué componentes se comunica un elemento, en qué sentido y 
   \frow{Tipo de vista}{Ejecución}
   \frow{Para quién y para qué}{Para el equipo: seguir, componente por componente, cómo se abre una sesión, con y sin segundo factor, y cómo cada operación posterior comprueba el token. Para el profesor: comprobar que la contraseña y el código de la aplicación se comparan solo en el servidor. También que C-07 guarda únicamente resúmenes y que un token vencido no deja actuar (ASR-04, CU-01).}
   \frow{Preocupaciones que atiende}{El recorrido de CU-01 · Iniciar sesión por los mismos siete componentes que V-05. La contraseña con PBKDF2 en tiempo constante y el segundo factor con la aplicación autenticadora. Qué se guarda en C-07 en una sola escritura. Qué pasa con un token desconocido, vencido o cerrado.}
-  \frow{Notación y leyenda}{Los mismos símbolos de V-05, dibujados con TikZ y no con Enterprise Architect. Por espacio no se dibujan las demás ramas de la contraseña. Una cuenta bloqueada recibe \texttt{AccountRestrictedFault} después del paso 6. Una cuenta pendiente, suspendida o vetada lo recibe después de una contraseña correcta. Una suspensión cuya sanción ya terminó se levanta antes de seguir. Con el segundo factor, la verificación dura 5 min y admite 3 códigos. Al tercero incorrecto se cancela y cuenta como intento fallido de inicio de sesión. El diagrama va en cuatro páginas horizontales: la contraseña (pasos 1 a 16), el segundo factor (17 a 27), su resultado (28 a 34) y el token en cada operación (35 a 43).}
+  \frow{Notación y leyenda}{Los mismos símbolos de V-05. Por espacio no se dibujan las demás ramas de la contraseña. Una cuenta bloqueada recibe \texttt{AccountRestrictedFault} después del paso 6. Una cuenta pendiente, suspendida o vetada lo recibe después de una contraseña correcta. Una suspensión cuya sanción ya terminó se levanta antes de seguir. Con el segundo factor, la verificación dura 5 min y admite 3 códigos. Al tercero incorrecto se cancela y cuenta como intento fallido de inicio de sesión. El diagrama, hecho en Enterprise Architect, va en cuatro páginas horizontales: la contraseña (pasos 1 a 16), el segundo factor (17 a 27), su resultado (28 a 34) y el token en cada operación (35 a 43).}
   \frow{Se corresponde con}{V-02: cada línea de vida es un recuadro de V-02.\newline V-03 y V-04: los componentes del inicio de sesión.\newline Tabla 4.2, interfaz 4: los pasos 1 a 34 siguen el contrato de \texttt{IAccountService.LogIn} y \texttt{CompleteLogIn}. Los pasos 38 a 42 siguen el del token de sesión (\texttt{ISessionVerifier}).\newline ADR-007: el canal TLS de los pasos 2, 23 y 36.}
 \end{ficha}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-09, parte 1 de 4:} la contraseña, pasos 1 a 16.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-15.37);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-15.37);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-15.37);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-15.37);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-15.37);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-15.37);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-15.37);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (1.30,-1.25) -- (4.73,-1.25);
-  \node[lbl, anchor=south west, align=left] at (1.50,-1.12) {1: \texttt{LogIn(LoginCredentials)}};
-  \draw[call] (4.73,-2.57) -- (8.16,-2.57);
-  \node[lbl, anchor=south, align=center] at (6.45,-2.44) {2: \texttt{LogIn(PlayerCredentials,}\\\texttt{ClientDevice)}\\por net.tcp + TLS};
-  \draw[call] (8.16,-3.55) -- (11.59,-3.55);
-  \node[lbl, anchor=south, align=center] at (9.88,-3.42) {3: \texttt{LogIn}\\\texttt{(attempt, password)}};
-  \draw[call] (11.59,-4.19) -- (18.45,-4.19);
-  \node[lbl, anchor=south, align=center] at (15.02,-4.06) {4: \texttt{FindByLoginIdentifier}};
-  \draw[call] (18.45,-4.83) -- (21.88,-4.83);
-  \node[lbl, anchor=south east, align=right] at (21.68,-4.70) {5: SELECT Account};
-  \draw[call] (11.59,-5.47) -- (15.02,-5.47);
-  \node[lbl, anchor=south, align=center] at (13.31,-5.34) {6: \texttt{IsLockedAt(now)}};
-  \draw[call] (11.59,-6.11) -- (18.45,-6.11);
-  \node[lbl, anchor=south, align=center] at (15.02,-5.98) {7: \texttt{IsPasswordCorrect} (PBKDF2)};
-  \draw[call] (11.59,-7.49) -- (15.02,-7.49);
-  \node[lbl, anchor=south, align=center] at (13.31,-7.36) {8: \texttt{RecordSuccessfulLogin}};
-  \draw[call] (11.59,-8.13) -- (18.45,-8.13);
-  \node[lbl, anchor=south, align=center] at (15.02,-8.00) {9: \texttt{Generate}: token y su SHA-256};
-  \draw[call] (11.59,-9.11) -- (18.45,-9.11);
-  \node[lbl, anchor=south, align=center] at (15.02,-8.98) {10: \texttt{Sessions.Add},\\\texttt{AccessLogs.Add}, \texttt{SaveChanges}};
-  \draw[call] (18.45,-10.43) -- (21.88,-10.43);
-  \node[lbl, anchor=south east, align=right] at (21.68,-10.30) {11: UPDATE Account;\\INSERT Session y\\AccessLog};
-  \draw[reply] (8.16,-11.07) -- (4.73,-11.07);
-  \node[lbl, anchor=south, align=center] at (6.45,-10.94) {12: \texttt{PlayerSession}};
-  \draw[reply] (4.73,-11.71) -- (1.30,-11.71);
-  \node[lbl, anchor=south west, align=left] at (1.50,-11.58) {13: abre el menú principal};
-  \draw[call] (11.59,-13.07) -- (18.45,-13.07);
-  \node[lbl, anchor=south, align=center] at (15.02,-12.94) {14: \texttt{AccessLogs.Add}, \texttt{SaveChanges}};
-  \draw[call] (18.45,-14.05) -- (21.88,-14.05);
-  \node[lbl, anchor=south east, align=right] at (21.68,-13.92) {15: INSERT AccessLog;\\UPDATE Account};
-  \draw[reply] (8.16,-14.69) -- (4.73,-14.69);
-  \node[lbl, anchor=south, align=center] at (6.45,-14.56) {16: \texttt{InvalidCredentialsFault}};
-  \draw[SADNavy] (0.00,-6.59) rectangle (23.18,-15.07);
-  \node[op] (op) at (0.00,-6.59) {alt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[contraseña correcta, cuenta activa y sin segundo factor]};
-  \draw[SADNavy, dashed] (0.00,-12.09) -- (23.18,-12.09);
-  \node[guard] at (0.10,-12.17) {[la cuenta no existe o la contraseña es incorrecta]};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v09-iniciar-sesion-1.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-09, parte 2 de 4:} el segundo factor, pasos 17 a 27.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-13.11);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-13.11);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-13.11);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-13.11);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-13.11);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-13.11);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-13.11);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (11.59,-2.06) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (12.19,-2.27) {17: \texttt{TwoFactorVerifier.Start}:\\invalida las verificaciones pendientes};
-  \draw[call] (11.59,-3.63) -- (18.45,-3.63);
-  \node[lbl, anchor=south, align=center] at (15.02,-3.50) {18: \texttt{Generate},\\\texttt{VerificationCodes.Add}, \texttt{SaveChanges}};
-  \draw[call] (18.45,-4.61) -- (21.88,-4.61);
-  \node[lbl, anchor=south east, align=right] at (21.68,-4.48) {19: UPDATE e INSERT\\VerificationCode};
-  \draw[reply] (8.16,-5.59) -- (4.73,-5.59);
-  \node[lbl, anchor=south, align=center] at (6.45,-5.46) {20: \texttt{TwoFactorRequiredFault}\\(token de verificación)};
-  \draw[reply] (4.73,-6.57) -- (1.30,-6.57);
-  \node[lbl, anchor=south west, align=left] at (1.50,-6.44) {21: pide el código\\de la app};
-  \draw[SADNavy] (0.00,-1.09) rectangle (23.18,-6.95);
-  \node[op] (op) at (0.00,-1.09) {opt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[contraseña correcta, cuenta activa y con segundo factor]};
-  \draw[call] (1.30,-7.91) -- (4.73,-7.91);
-  \node[lbl, anchor=south west, align=left] at (1.50,-7.78) {22: \texttt{CompleteLogIn}\\(verificación, código)};
-  \draw[call] (4.73,-8.89) -- (8.16,-8.89);
-  \node[lbl, anchor=south, align=center] at (6.45,-8.76) {23: \texttt{CompleteLogIn(Authenticator}\\\texttt{Answer, ClientDevice)}};
-  \draw[call] (8.16,-9.87) -- (11.59,-9.87);
-  \node[lbl, anchor=south, align=center] at (9.88,-9.74) {24: \texttt{CompleteLogIn}\\\texttt{(answer, connection, now)}};
-  \draw[call] (11.59,-10.85) -- (18.45,-10.85);
-  \node[lbl, anchor=south, align=center] at (15.02,-10.72) {25: \texttt{FindPending}: SHA-256 del\\token; \texttt{FindById}};
-  \draw[call] (18.45,-11.83) -- (21.88,-11.83);
-  \node[lbl, anchor=south east, align=right] at (21.68,-11.70) {26: SELECT\\VerificationCode, Account};
-  \draw[call] (11.59,-12.81) -- (18.45,-12.81);
-  \node[lbl, anchor=south, align=center] at (15.02,-12.68) {27: \texttt{FindMatchingTimeStep}: descifra\\la clave (AES-GCM) y compara el código};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v09-iniciar-sesion-2.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-09, parte 3 de 4:} el resultado del código de la aplicación, pasos 28 a 34.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-8.93);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-8.93);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-8.93);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-8.93);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-8.93);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-8.93);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-8.93);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (11.59,-2.33) -- (15.02,-2.33);
-  \node[lbl, anchor=south, align=center] at (13.31,-2.20) {28: \texttt{MarkUsed}, \texttt{RecordTwoFactorStep},\\\texttt{RecordSuccessfulLogin}};
-  \draw[call] (11.59,-3.31) -- (18.45,-3.31);
-  \node[lbl, anchor=south, align=center] at (15.02,-3.18) {29: \texttt{Generate}, \texttt{Sessions.Add},\\\texttt{AccessLogs.Add}, \texttt{SaveChanges}};
-  \draw[call] (18.45,-4.63) -- (21.88,-4.63);
-  \node[lbl, anchor=south east, align=right] at (21.68,-4.50) {30: UPDATE Account y\\VerificationCode; INSERT\\Session y AccessLog};
-  \draw[reply] (8.16,-5.27) -- (4.73,-5.27);
-  \node[lbl, anchor=south, align=center] at (6.45,-5.14) {31: \texttt{PlayerSession}};
-  \draw[reply] (4.73,-5.91) -- (1.30,-5.91);
-  \node[lbl, anchor=south west, align=left] at (1.50,-5.78) {32: abre el menú principal};
-  \draw[call] (11.59,-7.27) -- (15.02,-7.27);
-  \node[lbl, anchor=south, align=center] at (13.31,-7.14) {33: \texttt{RecordFailedAttempt}};
-  \draw[reply] (8.16,-8.25) -- (4.73,-8.25);
-  \node[lbl, anchor=south, align=center] at (6.45,-8.12) {34: \texttt{LoginCodeRejectedFault}\\(intentos restantes)};
-  \draw[SADNavy] (0.00,-1.09) rectangle (23.18,-8.63);
-  \node[op] (op) at (0.00,-1.09) {alt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[código correcto, verificación vigente y código no usado]};
-  \draw[SADNavy, dashed] (0.00,-6.29) -- (23.18,-6.29);
-  \node[guard] at (0.10,-6.37) {[código incorrecto o ya usado]};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v09-iniciar-sesion-3.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-09, parte 4 de 4:} el token en cada operación, pasos 35 a 43.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-12.33);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-12.33);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-12.33);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-12.33);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-12.33);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-12.33);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-12.33);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (1.30,-2.33) -- (4.73,-2.33);
-  \node[lbl, anchor=south west, align=left] at (1.50,-2.20) {35: una operación,\\p. ej. \texttt{StartSearch}};
-  \draw[call] (4.73,-3.31) -- (8.16,-3.31);
-  \node[lbl, anchor=south, align=center] at (6.45,-3.18) {36: operación(token, ...)\\por net.tcp + TLS};
-  \draw[call] (8.16,-4.29) -- (11.59,-4.29);
-  \node[lbl, anchor=south, align=center] at (9.88,-4.16) {37: operación\\(token, ..., now)};
-  \draw[call] (11.59,-5.27) -- (18.45,-5.27);
-  \node[lbl, anchor=south, align=center] at (15.02,-5.14) {38: \texttt{Verify}: \texttt{Hash(token)},\\\texttt{FindByTokenHash}};
-  \draw[call] (18.45,-6.25) -- (21.88,-6.25);
-  \node[lbl, anchor=south east, align=right] at (21.68,-6.12) {39: SELECT Session,\\Account};
-  \draw[call] (11.59,-7.70) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (12.19,-7.91) {40: sigue la operación con\\la cuenta (\texttt{ConnectedPlayer})};
-  \draw[reply] (11.59,-9.65) -- (8.16,-9.65);
-  \node[lbl, anchor=south, align=center] at (9.88,-9.52) {41: \texttt{InvalidSessionException}};
-  \draw[reply] (8.16,-10.29) -- (4.73,-10.29);
-  \node[lbl, anchor=south, align=center] at (6.45,-10.16) {42: \texttt{InvalidSessionFault}};
-  \draw[reply] (4.73,-11.27) -- (1.30,-11.27);
-  \node[lbl, anchor=south west, align=left] at (1.50,-11.14) {43: vuelve al inicio\\de sesión};
-  \draw[SADNavy] (0.16,-6.73) rectangle (23.02,-11.65);
-  \node[op] (op) at (0.16,-6.73) {alt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[sesión abierta y vigente]};
-  \draw[SADNavy, dashed] (0.16,-8.67) -- (23.02,-8.67);
-  \node[guard] at (0.26,-8.75) {[token desconocido, vencido o cerrado]};
-  \draw[SADNavy] (0.00,-1.09) rectangle (23.18,-12.03);
-  \node[op] (op) at (0.00,-1.09) {loop};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[cada operación posterior con token, de cualquier contrato]};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v09-iniciar-sesion-4.png}
 \end{landscape}
 
 \begin{ficha}{V-10 · Crear una sala privada y empezar la partida}
   \frow{Tipo de vista}{Ejecución}
   \frow{Para quién y para qué}{Para el equipo: seguir cómo se abre una sala, cómo entran los jugadores con el código de sala, cómo marcan «listo» y cómo el anfitrión empieza la partida. Para el profesor: comprobar que la sala vive en la memoria de C-04 y que solo el anfitrión empieza la partida (ADR-001). También que la partida privada se guarda completa junto con el cambio de la sala (ASR-05).}
   \frow{Preocupaciones que atiende}{El recorrido de CU-10 · Crear una sala privada y de CU-11 · Unirse a una sala con código, por los mismos siete componentes que V-05. El estado compartido en memoria (\texttt{RoomRegistry}, la lista de salas de C-04, bajo un candado) y en C-07. Los avisos a los demás miembros y qué pasa si C-07 falla al guardar la partida.}
-  \frow{Notación y leyenda}{Los mismos símbolos de V-05, dibujados con TikZ y no con Enterprise Architect. A es el anfitrión y B cualquier otro jugador. Los pasos 13 a 21 los hace cada jugador que entra, y los pasos 22 a 28, cada miembro desde su cliente. Por espacio, en los pasos 25 y 32 se omite la lectura que C-06 hace en C-07, que es la de V-09. El código de sala tiene seis caracteres, sale de un generador criptográfico y se comprueba que no esté en uso. Tras cinco códigos fallidos en cinco minutos, el jugador tiene que esperar (paso 18). Un invitado no puede crear salas: el paso 4 lo rechaza. Si el anfitrión sale antes de empezar, la sala pasa al siguiente miembro, y si era el único, se cierra. El diagrama va en tres páginas horizontales: la sala (pasos 1 a 12), la entrada y los «listos» (13 a 28) y el inicio de la partida (29 a 44).}
+  \frow{Notación y leyenda}{Los mismos símbolos de V-05. A es el anfitrión y B cualquier otro jugador. Los pasos 13 a 21 los hace cada jugador que entra, y los pasos 22 a 28, cada miembro desde su cliente. Por espacio, en los pasos 25 y 32 se omite la lectura que C-06 hace en C-07, que es la de V-09. El código de sala tiene seis caracteres, sale de un generador criptográfico y se comprueba que no esté en uso. Tras cinco códigos fallidos en cinco minutos, el jugador tiene que esperar (paso 18). Un invitado no puede crear salas: el paso 4 lo rechaza. Si el anfitrión sale antes de empezar, la sala pasa al siguiente miembro, y si era el único, se cierra. El diagrama, hecho en Enterprise Architect, va en tres páginas horizontales: la sala (pasos 1 a 12), la entrada y los «listos» (13 a 28) y el inicio de la partida (29 a 44).}
   \frow{Se corresponde con}{V-02: cada línea de vida es un recuadro de V-02.\newline V-05: la partida empieza igual que la clasificatoria, con \texttt{MatchFound} y la pantalla VS.\newline Tabla 4.2: los pasos 1 a 32 y 42 siguen el contrato de \texttt{IRoomService} (interfaz 3), y los pasos 20, 28 y 40, el del canal dúplex de avisos (interfaz 1).}
 \end{ficha}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-10, parte 1 de 3:} la sala, pasos 1 a 12.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-12.97);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-12.97);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-12.97);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-12.97);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-12.97);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-12.97);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-12.97);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (1.30,-1.59) -- (4.73,-1.59);
-  \node[lbl, anchor=south west, align=left] at (1.50,-1.46) {1: \texttt{CreateRoom}\\(anfitrión A)};
-  \draw[call] (4.73,-2.91) -- (8.16,-2.91);
-  \node[lbl, anchor=south, align=center] at (6.45,-2.78) {2: \texttt{CreateRoom(token,}\\\texttt{RoomOptions)}\\por net.tcp + TLS};
-  \draw[call] (8.16,-3.89) -- (11.59,-3.89);
-  \node[lbl, anchor=south, align=center] at (9.88,-3.76) {3: \texttt{CreateRoom}\\\texttt{(token, settings, now)}};
-  \draw[call] (11.59,-4.87) -- (18.45,-4.87);
-  \node[lbl, anchor=south, align=center] at (15.02,-4.74) {4: \texttt{VerifyRegistered},\\\texttt{HasUnfinishedParticipation}};
-  \draw[call] (18.45,-5.85) -- (21.88,-5.85);
-  \node[lbl, anchor=south east, align=right] at (21.68,-5.72) {5: SELECT Session,\\Account, Participation};
-  \draw[call] (11.59,-6.56) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (12.19,-6.77) {6: canal de avisos, sin sala\\ni búsqueda (en memoria)};
-  \draw[call] (11.59,-7.86) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (12.19,-8.07) {7: \texttt{Validate}: modo, muros\\y reloj; código al azar};
-  \draw[call] (11.59,-9.09) -- (18.45,-9.09);
-  \node[lbl, anchor=south, align=center] at (15.02,-8.96) {8: \texttt{IsCodeTaken}, \texttt{AddRoom}};
-  \draw[call] (18.45,-10.07) -- (21.88,-10.07);
-  \node[lbl, anchor=south east, align=right] at (21.68,-9.94) {9: SELECT e INSERT\\Room};
-  \draw[call] (11.59,-11.05) -- (15.02,-11.05);
-  \node[lbl, anchor=south, align=center] at (13.31,-10.92) {10: \texttt{WaitingRoom} con el\\anfitrión; \texttt{TryOpen}};
-  \draw[reply] (8.16,-11.69) -- (4.73,-11.69);
-  \node[lbl, anchor=south, align=center] at (6.45,-11.56) {11: \texttt{RoomState} (código)};
-  \draw[reply] (4.73,-12.67) -- (1.30,-12.67);
-  \node[lbl, anchor=south west, align=left] at (1.50,-12.54) {12: sala de espera\\con el código};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v10-sala-privada-1.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-10, parte 2 de 3:} la entrada y los «listos», pasos 13 a 28.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-14.73);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-14.73);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-14.73);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-14.73);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-14.73);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-14.73);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-14.73);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (1.30,-1.99) -- (4.73,-1.99);
-  \node[lbl, anchor=south west, align=left] at (1.50,-1.86) {13: \texttt{JoinRoom(código)}};
-  \draw[call] (4.73,-2.63) -- (8.16,-2.63);
-  \node[lbl, anchor=south, align=center] at (6.45,-2.50) {14: \texttt{JoinRoom(token, code)}};
-  \draw[call] (8.16,-3.27) -- (11.59,-3.27);
-  \node[lbl, anchor=south, align=center] at (9.88,-3.14) {15: \texttt{JoinRoom}};
-  \draw[call] (11.59,-3.91) -- (18.45,-3.91);
-  \node[lbl, anchor=south, align=center] at (15.02,-3.78) {16: \texttt{Verify}, \texttt{HasUnfinishedParticipation}};
-  \draw[call] (18.45,-4.89) -- (21.88,-4.89);
-  \node[lbl, anchor=south east, align=right] at (21.68,-4.76) {17: SELECT Session,\\Account, Participation};
-  \draw[call] (11.59,-5.87) -- (15.02,-5.87);
-  \node[lbl, anchor=south, align=center] at (13.31,-5.74) {18: \texttt{Admit}: intentos fallidos,\\expulsados y cupo};
-  \draw[call] (11.59,-6.51) -- (8.16,-6.51);
-  \node[lbl, anchor=south, align=center] at (9.88,-6.38) {19: \texttt{NotifyRoomUpdated}};
-  \draw[async] (8.16,-7.49) -- (4.73,-7.49);
-  \node[lbl, anchor=south, align=center] at (6.45,-7.36) {20: \texttt{ReceiveNotification}\\(\texttt{RoomUpdated}), a los demás};
-  \draw[reply] (8.16,-8.13) -- (4.73,-8.13);
-  \node[lbl, anchor=south, align=center] at (6.45,-8.00) {21: \texttt{RoomState}, a B};
-  \draw[SADNavy] (0.00,-1.09) rectangle (23.18,-8.51);
-  \node[op] (op) at (0.00,-1.09) {loop};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[para cada jugador B que entra con el código, desde su cliente]};
-  \draw[call] (1.30,-9.87) -- (4.73,-9.87);
-  \node[lbl, anchor=south west, align=left] at (1.50,-9.74) {22: \texttt{SetReady(true)}};
-  \draw[call] (4.73,-10.51) -- (8.16,-10.51);
-  \node[lbl, anchor=south, align=center] at (6.45,-10.38) {23: \texttt{SetReady(token, true)}};
-  \draw[call] (8.16,-11.15) -- (11.59,-11.15);
-  \node[lbl, anchor=south, align=center] at (9.88,-11.02) {24: \texttt{SetReady}};
-  \draw[call] (11.59,-11.79) -- (18.45,-11.79);
-  \node[lbl, anchor=south, align=center] at (15.02,-11.66) {25: \texttt{Verify}: SELECT Session, Account};
-  \draw[call] (11.59,-12.43) -- (15.02,-12.43);
-  \node[lbl, anchor=south, align=center] at (13.31,-12.30) {26: \texttt{WaitingRoom.SetReady}};
-  \draw[call] (11.59,-13.07) -- (8.16,-13.07);
-  \node[lbl, anchor=south, align=center] at (9.88,-12.94) {27: \texttt{NotifyRoomUpdated}};
-  \draw[async] (8.16,-14.05) -- (4.73,-14.05);
-  \node[lbl, anchor=south, align=center] at (6.45,-13.92) {28: \texttt{ReceiveNotification}\\(\texttt{RoomUpdated}), a los demás};
-  \draw[SADNavy] (0.00,-8.97) rectangle (23.18,-14.43);
-  \node[op] (op) at (0.00,-8.97) {loop};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[cada miembro marca «listo», desde su cliente]};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v10-sala-privada-2.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-10, parte 3 de 3:} el inicio de la partida, pasos 29 a 44.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-15.73);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-15.73);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-15.73);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-15.73);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-15.73);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-15.73);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-15.73);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (1.30,-1.25) -- (4.73,-1.25);
-  \node[lbl, anchor=south west, align=left] at (1.50,-1.12) {29: \texttt{StartMatch()} (anfitrión A)};
-  \draw[call] (4.73,-1.89) -- (8.16,-1.89);
-  \node[lbl, anchor=south, align=center] at (6.45,-1.76) {30: \texttt{StartMatch(token)}};
-  \draw[call] (8.16,-2.53) -- (11.59,-2.53);
-  \node[lbl, anchor=south, align=center] at (9.88,-2.40) {31: \texttt{StartMatch}};
-  \draw[call] (11.59,-3.17) -- (18.45,-3.17);
-  \node[lbl, anchor=south, align=center] at (15.02,-3.04) {32: \texttt{Verify}: SELECT Session, Account};
-  \draw[call] (11.59,-4.89) -- (15.02,-4.89);
-  \node[lbl, anchor=south, align=center] at (13.31,-4.76) {33: \texttt{IsReadyToStart}, con la\\sala bajo candado};
-  \draw[call] (11.59,-5.87) -- (18.45,-5.87);
-  \node[lbl, anchor=south, align=center] at (15.02,-5.74) {34: \texttt{ShuffleTurnOrder},\\\texttt{FindEloRatingsByAccountId}};
-  \draw[call] (11.59,-6.51) -- (15.02,-6.51);
-  \node[lbl, anchor=south, align=center] at (13.31,-6.38) {35: \texttt{Match.StartPrivate}};
-  \draw[call] (11.59,-7.15) -- (18.45,-7.15);
-  \node[lbl, anchor=south, align=center] at (15.02,-7.02) {36: \texttt{SaveRoomMatch(roomId, match)}};
-  \draw[call] (18.45,-8.13) -- (21.88,-8.13);
-  \node[lbl, anchor=south east, align=right] at (21.68,-8.00) {37: INSERT Match y Participation;\\UPDATE Room, en una transacción};
-  \draw[call] (11.59,-8.84) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (12.19,-9.05) {38: \texttt{RemoveRoom}: la sala sale\\de \texttt{RoomRegistry}};
-  \draw[call] (11.59,-10.07) -- (8.16,-10.07);
-  \node[lbl, anchor=south, align=center] at (9.88,-9.94) {39: \texttt{NotifyMatchFound}};
-  \draw[async] (8.16,-11.05) -- (4.73,-11.05);
-  \node[lbl, anchor=south, align=center] at (6.45,-10.92) {40: \texttt{ReceiveNotification}\\(\texttt{MatchFound}), a todos};
-  \draw[call] (4.73,-11.69) -- (1.30,-11.69);
-  \node[lbl, anchor=south west, align=left] at (1.50,-11.56) {41: evento \texttt{MatchFound}: pantalla VS};
-  \draw[reply] (8.16,-13.05) -- (4.73,-13.05);
-  \node[lbl, anchor=south, align=center] at (6.45,-12.92) {42: \texttt{RoomRejectedFault} (motivo)};
-  \draw[reply] (18.45,-14.41) -- (11.59,-14.41);
-  \node[lbl, anchor=south, align=center] at (15.02,-14.28) {43: \texttt{RoomRepositoryException}; la sala sigue abierta};
-  \draw[reply] (8.16,-15.05) -- (4.73,-15.05);
-  \node[lbl, anchor=south, align=center] at (6.45,-14.92) {44: \texttt{FaultException}};
-  \draw[SADNavy] (0.00,-3.65) rectangle (23.18,-15.43);
-  \node[op] (op) at (0.00,-3.65) {alt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[es el anfitrión, todas las plazas están ocupadas y todos están listos]};
-  \draw[SADNavy, dashed] (0.00,-12.07) -- (23.18,-12.07);
-  \node[guard] at (0.10,-12.15) {[no es el anfitrión, falta alguien o alguien no está listo]};
-  \draw[SADNavy, dashed] (0.00,-13.43) -- (23.18,-13.43);
-  \node[guard] at (0.10,-13.51) {[falla la base al guardar la partida]};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v10-sala-privada-3.png}
 \end{landscape}
 
 \begin{ficha}{V-11 · Reportar a un jugador y aplicar un strike}
   \frow{Tipo de vista}{Ejecución}
   \frow{Para quién y para qué}{Para el equipo: seguir cómo se guarda un reporte, cuándo se convierte en un strike y cómo se saca de juego al sancionado. Para el profesor: comprobar que el strike se decide en una sola transacción con la cuenta bloqueada, así que dos reportes simultáneos no aplican dos sanciones. También que quien reporta nunca sabe si hubo sanción (QAS-07, ADR-013, CU-27).}
   \frow{Preocupaciones que atiende}{El recorrido de CU-27 · Reportar a un jugador por los mismos siete componentes que V-05. La concurrencia sobre la cuenta reportada (\texttt{UPDLOCK}), los límites del reporte y la escala de strikes. El cierre de sesiones, la salida de la cola, de la sala y de la partida, y el aviso al sancionado.}
-  \frow{Notación y leyenda}{Los mismos símbolos de V-05, dibujados con TikZ y no con Enterprise Architect. A reporta a B. Las líneas de vida de C-01 y C-09 son las de A, salvo en los pasos 27 y 28, que ocurren en el cliente de B. Por espacio se omite la lectura de la sesión de A (paso 4). Los pasos 8 a 23 corren en una sola transacción. La abre \texttt{RunInTransaction} en C-06, y termina en el paso 23 o en el \texttt{ROLLBACK} del paso 14. El motivo es uno de cinco y la descripción tiene a lo más 500 caracteres (paso 5). Un reporte que C-01 debió rechazar queda en \texttt{logs/\allowbreak server.log} como discrepancia. Un strike de chat solo apaga el chat de B. Los pasos 24 y 25 son para un strike de cuenta. El diagrama va en tres páginas horizontales: el reporte (pasos 1 a 15), el strike (16 a 23) y la salida de juego (24 a 30).}
+  \frow{Notación y leyenda}{Los mismos símbolos de V-05. A reporta a B. Las líneas de vida de C-01 y C-09 son las de A, salvo en los pasos 27 y 28, que ocurren en el cliente de B. Por espacio se omite la lectura de la sesión de A (paso 4). Los pasos 8 a 23 corren en una sola transacción. La abre \texttt{RunInTransaction} en C-06, y termina en el paso 23 o en el \texttt{ROLLBACK} del paso 14. El motivo es uno de cinco y la descripción tiene a lo más 500 caracteres (paso 5). Un reporte que C-01 debió rechazar queda en \texttt{logs/\allowbreak server.log} como discrepancia. Un strike de chat solo apaga el chat de B. Los pasos 24 y 25 son para un strike de cuenta. El diagrama, hecho en Enterprise Architect, va en tres páginas horizontales: el reporte (pasos 1 a 15), el strike (16 a 23) y la salida de juego (24 a 30).}
   \frow{Se corresponde con}{V-02: cada línea de vida es un recuadro de V-02.\newline V-08: un strike de cuenta saca a B de la partida como un abandono.\newline Tabla 4.2: los pasos 2 a 15 y 29 siguen el contrato de \texttt{IReportService} (interfaz 6), y el paso 27, el del canal dúplex de avisos (interfaz 1).\newline ADR-013: la decisión que sigue este flujo.}
 \end{ficha}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-11, parte 1 de 3:} el reporte, pasos 1 a 15.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-15.07);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-15.07);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-15.07);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-15.07);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-15.07);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-15.07);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-15.07);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (1.30,-1.59) -- (4.73,-1.59);
-  \node[lbl, anchor=south west, align=left] at (1.50,-1.46) {1: \texttt{ReportPlayer(token,}\\\texttt{PlayerReport)}};
-  \draw[call] (4.73,-2.91) -- (8.16,-2.91);
-  \node[lbl, anchor=south, align=center] at (6.45,-2.78) {2: \texttt{ReportPlayer(token,}\\\texttt{PlayerReportForm)}\\por net.tcp + TLS};
-  \draw[call] (8.16,-3.89) -- (11.59,-3.89);
-  \node[lbl, anchor=south, align=center] at (9.88,-3.76) {3: \texttt{ReportPlayer}\\\texttt{(attempt, report)}};
-  \draw[call] (11.59,-4.53) -- (18.45,-4.53);
-  \node[lbl, anchor=south, align=center] at (15.02,-4.40) {4: \texttt{VerifyRegistered}: sesión, cuenta y no invitado};
-  \draw[call] (11.59,-5.17) -- (15.02,-5.17);
-  \node[lbl, anchor=south, align=center] at (13.31,-5.04) {5: \texttt{IsValidDescription}};
-  \draw[call] (11.59,-6.15) -- (18.45,-6.15);
-  \node[lbl, anchor=south, align=center] at (15.02,-6.02) {6: \texttt{FindByNickname}; la partida\\o la sala que compartieron};
-  \draw[call] (18.45,-7.13) -- (21.88,-7.13);
-  \node[lbl, anchor=south east, align=right] at (21.68,-7.00) {7: SELECT Account,\\Participation};
-  \draw[call] (11.59,-7.77) -- (18.45,-7.77);
-  \node[lbl, anchor=south, align=center] at (15.02,-7.64) {8: \texttt{RunInTransaction}, \texttt{LockForUpdate}};
-  \draw[call] (18.45,-8.75) -- (21.88,-8.75);
-  \node[lbl, anchor=south east, align=right] at (21.68,-8.62) {9: BEGIN TRAN; SELECT\\Account WITH (UPDLOCK)};
-  \draw[call] (11.59,-9.39) -- (18.45,-9.39);
-  \node[lbl, anchor=south, align=center] at (15.02,-9.26) {10: \texttt{HasDuplicate}, \texttt{ListSubmissionTimes}};
-  \draw[call] (18.45,-10.03) -- (21.88,-10.03);
-  \node[lbl, anchor=south east, align=right] at (21.68,-9.90) {11: SELECT Report};
-  \draw[call] (11.59,-11.41) -- (18.45,-11.41);
-  \node[lbl, anchor=south, align=center] at (15.02,-11.28) {12: \texttt{Reports.Add}, \texttt{SaveChanges}};
-  \draw[call] (18.45,-12.05) -- (21.88,-12.05);
-  \node[lbl, anchor=south east, align=right] at (21.68,-11.92) {13: INSERT Report};
-  \draw[reply] (11.59,-13.41) -- (8.16,-13.41);
-  \node[lbl, anchor=south, align=center] at (9.88,-13.28) {14: \texttt{ReportRejectedException}; ROLLBACK};
-  \draw[reply] (8.16,-14.39) -- (4.73,-14.39);
-  \node[lbl, anchor=south, align=center] at (6.45,-14.26) {15: \texttt{ReportRejectedFault} (\texttt{Duplicate}\\o \texttt{Throttled}, con los minutos)};
-  \draw[SADNavy] (0.00,-10.51) rectangle (23.18,-14.77);
-  \node[op] (op) at (0.00,-10.51) {alt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[no es un reporte repetido y quien reporta no pasa de 5 en 24 h]};
-  \draw[SADNavy, dashed] (0.00,-12.43) -- (23.18,-12.43);
-  \node[guard] at (0.10,-12.51) {[repetido, o el sexto reporte en 24 h]};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v11-reportar-jugador-1.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-11, parte 2 de 3:} el strike, pasos 16 a 23.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-10.95);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-10.95);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-10.95);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-10.95);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-10.95);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-10.95);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-10.95);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (11.59,-1.99) -- (18.45,-1.99);
-  \node[lbl, anchor=south, align=center] at (15.02,-1.86) {16: \texttt{ListPending}, \texttt{CountReceived}};
-  \draw[call] (18.45,-2.97) -- (21.88,-2.97);
-  \node[lbl, anchor=south east, align=right] at (21.68,-2.84) {17: SELECT Report,\\Sanction};
-  \draw[call] (11.59,-3.95) -- (15.02,-3.95);
-  \node[lbl, anchor=south, align=center] at (13.31,-3.82) {18: \texttt{StrikePolicy}: 1.º, chat 24 h; 2.º,\\suspensión 7 días; 3.º, veto};
-  \draw[call] (11.59,-4.93) -- (15.02,-4.93);
-  \node[lbl, anchor=south, align=center] at (13.31,-4.80) {19: \texttt{Sanction.ForStrike},\\\texttt{ApplySanction}, \texttt{Attend}};
-  \draw[call] (11.59,-6.65) -- (15.02,-6.65);
-  \node[lbl, anchor=south, align=center] at (13.31,-6.52) {20: \texttt{Session.Close(Sanction)}:\\cierra sus sesiones abiertas};
-  \draw[SADNavy] (0.16,-5.41) rectangle (23.02,-7.03);
-  \node[op] (op) at (0.16,-5.41) {opt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[strike de cuenta]};
-  \draw[call] (11.59,-7.99) -- (18.45,-7.99);
-  \node[lbl, anchor=south, align=center] at (15.02,-7.86) {21: \texttt{Sanctions.Add},\\\texttt{ModerationLogs.Add}, \texttt{SaveChanges}};
-  \draw[call] (18.45,-9.31) -- (21.88,-9.31);
-  \node[lbl, anchor=south east, align=right] at (21.68,-9.18) {22: INSERT Sanction y\\ModerationLog; UPDATE\\Account, Report y Session};
-  \draw[SADNavy] (0.00,-1.09) rectangle (23.18,-9.69);
-  \node[op] (op) at (0.00,-1.09) {opt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[tres jugadores distintos tienen reportes pendientes contra la cuenta, que no está vetada]};
-  \draw[call] (18.45,-10.65) -- (21.88,-10.65);
-  \node[lbl, anchor=south east, align=right] at (21.68,-10.52) {23: COMMIT: se suelta\\el bloqueo de la cuenta};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v11-reportar-jugador-2.png}
 \end{landscape}
 
 \begin{landscape}
 \centering
 {\footnotesize\textbf{V-11, parte 3 de 3:} la salida de juego, pasos 24 a 30.}\par\smallskip
-\begin{tikzpicture}[
-  head/.style={draw=SADNavy, fill=SADHead, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=3pt},
-  call/.style={draw=black, -{Stealth[length=2mm]}},
-  async/.style={draw=black, -{Straight Barb[length=2mm]}},
-  reply/.style={draw=black, dashed, -{Straight Barb[length=2mm]}},
-  lbl/.style={font=\scriptsize, fill=white, inner sep=1pt},
-  op/.style={draw=SADNavy, fill=SADHead, font=\scriptsize\bfseries, inner sep=2.5pt, anchor=north west},
-  guard/.style={font=\scriptsize, fill=white, inner sep=1.5pt, anchor=north west}]
-  \draw[SADGray, dashed] (1.30,-0.48) -- (1.30,-9.59);
-  \draw[SADGray, dashed] (4.73,-0.48) -- (4.73,-9.59);
-  \draw[SADGray, dashed] (8.16,-0.48) -- (8.16,-9.59);
-  \draw[SADGray, dashed] (11.59,-0.48) -- (11.59,-9.59);
-  \draw[SADGray, dashed] (15.02,-0.48) -- (15.02,-9.59);
-  \draw[SADGray, dashed] (18.45,-0.48) -- (18.45,-9.59);
-  \draw[SADGray, dashed] (21.88,-0.48) -- (21.88,-9.59);
-  \node[head] at (1.30,0) {C-01\\\textbf{Client}};
-  \node[head] at (4.73,0) {C-09\\\textbf{Client.Networking}};
-  \node[head] at (8.16,0) {C-03\\\textbf{Server.Host}};
-  \node[head] at (11.59,0) {C-04\\\textbf{Server.Application}};
-  \node[head] at (15.02,0) {C-05\\\textbf{Domain}};
-  \node[head] at (18.45,0) {C-06\\\textbf{Server.Adapters}};
-  \node[head] at (21.88,0) {C-07\\\textbf{Base de datos}};
-  \draw[call] (8.16,-2.06) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (8.76,-2.27) {24: \texttt{TakeOutOfPlay}: lo saca de la\\cola y de la sala (\texttt{IRoomKeeper.Leave})};
-  \draw[call] (8.16,-3.63) -- (11.59,-3.63);
-  \node[lbl, anchor=south, align=center] at (9.88,-3.50) {25: \texttt{AbandonForSanction}:\\si juega, cuenta como abandono};
-  \draw[SADNavy] (0.00,-1.09) rectangle (23.18,-4.01);
-  \node[op] (op) at (0.00,-1.09) {opt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[se aplicó un strike de cuenta: C-03 saca al sancionado de juego]};
-  \draw[call] (8.16,-5.27) -- ++(0.50,0) -- ++(0,-0.42) -- ++(-0.50,0);
-  \node[lbl, anchor=west, align=left] at (8.76,-5.48) {26: \texttt{NotifySanctionApplied}};
-  \draw[async] (8.16,-6.67) -- (4.73,-6.67);
-  \node[lbl, anchor=south, align=center] at (6.45,-6.54) {27: \texttt{ReceiveNotification}\\\texttt{(SanctionApplied)}, al sancionado};
-  \draw[call] (4.73,-7.65) -- (1.30,-7.65);
-  \node[lbl, anchor=south west, align=left] at (1.50,-7.52) {28: en su cliente: apaga el chat\\o vuelve al inicio de sesión};
-  \draw[SADNavy] (0.00,-4.47) rectangle (23.18,-8.03);
-  \node[op] (op) at (0.00,-4.47) {opt};
-  \node[guard, anchor=west] at ([xshift=3pt]op.east) {[se aplicó un strike, de chat o de cuenta]};
-  \draw[reply] (8.16,-8.65) -- (4.73,-8.65);
-  \node[lbl, anchor=south, align=center] at (6.45,-8.52) {29: respuesta vacía, con o sin sanción};
-  \draw[reply] (4.73,-9.29) -- (1.30,-9.29);
-  \node[lbl, anchor=south west, align=left] at (1.50,-9.16) {30: agradece el reporte};
-\end{tikzpicture}
+\includegraphics[width=\linewidth,height=0.85\textheight,keepaspectratio]{diagramas/ea/v11-reportar-jugador-3.png}
 \end{landscape}
 
 \newpage
