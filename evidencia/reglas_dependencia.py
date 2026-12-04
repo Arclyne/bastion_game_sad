@@ -218,15 +218,15 @@ def rule_9(repository):
 
 
 RULES = [
-    (1, "C-05 no depende de nada", rule_1),
-    (2, "C-02 no depende de ningún módulo de Bastión", rule_2),
-    (3, "C-04 depende solo de C-05 y de log4net", rule_3),
-    (4, "Los adaptadores conducidos dependen del núcleo, y nunca al revés", rule_4),
-    (5, "C-03 es la raíz de composición y no usa tipos de acceso a datos", rule_5),
-    (6, "C-01 depende solo de C-09 y C-05", rule_6),
-    (7, "C-09 usa C-02 como referencia privada", rule_7),
-    (8, "Solo C-06 se conecta a C-07", rule_8),
-    (9, "Las pruebas del núcleo no usan C-06 ni C-07", rule_9),
+    (1, "C-05 no se comunica con ningún otro componente", rule_1),
+    (2, "C-02 solo lo usan C-03 y C-09", rule_2),
+    (3, "C-04 recibe solo de C-03 y sale solo por sus puertos", rule_3),
+    (4, "C-06 y C-08 solo atienden a C-04, por sus puertos", rule_4),
+    (5, "C-03 solo registra a C-06 y C-08, y no usa sus tipos de acceso a datos", rule_5),
+    (6, "C-01 solo se comunica con C-09", rule_6),
+    (7, "C-09 es la única vía entre el cliente y el servidor", rule_7),
+    (8, "Solo C-06 se comunica con C-07", rule_8),
+    (9, "Las pruebas del núcleo no llegan a C-06, a C-07 ni a la red", rule_9),
 ]
 
 
