@@ -1,6 +1,6 @@
 EV-02 · Comprobación de conformidad de las reglas de dependencia (sección 4.3)
-Fecha: 03/12/2026
-Código: Arclyne/bastion, commit b1f09f8 (main, PR #42 a #62)
+Fecha: 04/12/2026
+Código: Arclyne/bastion, commit 1ada119 (main, hasta el PR #73, del 03/12/2026)
 Comando, desde la raíz de Arclyne/bastion_game_sad:
   python evidencia/reglas_dependencia.py RUTA_DEL_REPOSITORIO_BASTION
 Código de salida: 1 (dos reglas fallan)
@@ -51,4 +51,7 @@ Lectura: la regla 3 falla porque MatchCloser y ProfilePhotoService generan ident
 Guid.NewGuid, e ILoginService e ITwoFactorSettingsService citan CryptographicException de
 System.Security.Cryptography en su documentación: el puerto deja pasar la falla del adaptador
 (R-19). La regla 5 falla en 17 archivos de C-03, las 16 fachadas y FriendPresenceReporter, con
-26 usos de EF Core o System.Data.Common (R-11). En 63beca6, el 25/11/2026, pasaban 8 de 9.
+26 usos de EF Core o System.Data.Common (R-11). Con b1f09f8, el 30/11/2026, el resultado era el
+mismo; en 63beca6, el 25/11/2026, pasaban 8 de 9. Desde el 03/12/2026, además, el analizador de
+API prohibidas (BannedSymbols.txt) marca al compilar cualquier lectura directa del reloj; el azar
+y la criptografía los sigue revisando solo este script.

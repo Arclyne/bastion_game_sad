@@ -1,6 +1,6 @@
 EV-01 · Pruebas del núcleo de Bastión sin base de datos ni red
-Fecha: 01/12/2026
-Código: Arclyne/bastion, commit b1f09f8 (main, PR #42 a #62)
+Fecha: 04/12/2026
+Código: Arclyne/bastion, commit 1ada119 (main, hasta el PR #73, del 03/12/2026)
 Entorno: Windows 11, .NET SDK 10.0.400
 
 Comandos, desde la raíz de Arclyne/bastion:
@@ -8,11 +8,12 @@ Comandos, desde la raíz de Arclyne/bastion:
   dotnet test tests/Bastion.Server.Application.Tests/Bastion.Server.Application.Tests.csproj
 
 Salida de cada comando:
-  Passed!  - Failed:     0, Passed:   533, Skipped:     0, Total:   533, Duration: 423 ms - Bastion.Domain.Tests.dll (net10.0)
-  Passed!  - Failed:     0, Passed:   775, Skipped:     0, Total:   775, Duration: 557 ms - Bastion.Server.Application.Tests.dll (net10.0)
+  Passed!  - Failed:     0, Passed:   533, Skipped:     0, Total:   533, Duration: 204 ms - Bastion.Domain.Tests.dll (net10.0)
+  Passed!  - Failed:     0, Passed:   775, Skipped:     0, Total:   775, Duration: 250 ms - Bastion.Server.Application.Tests.dll (net10.0)
 
-Tiempo total de cada comando, con la compilación incremental: 9,0 s y 10,3 s.
-Total del núcleo: 1 308 pruebas (en 63beca6, el 25/11/2026, eran 684: 320 y 364).
+Tiempo total de cada comando, con el proyecto ya compilado: 3,2 s y 4,3 s.
+Total del núcleo: 1 308 pruebas, las mismas que con b1f09f8 el 30/11/2026 (en 63beca6, el
+25/11/2026, eran 684: 320 y 364).
 
 Condiciones: las dos suites solo referencian al proyecto que prueban (Bastion.Domain y
 Bastion.Server.Application), sus únicos paquetes son xunit.v3, xunit.runner.visualstudio y

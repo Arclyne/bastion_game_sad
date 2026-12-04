@@ -1,21 +1,21 @@
 EV-03 · Traducciones del cliente en en-US y es-MX
-Fecha: 03/12/2026
-Código: Arclyne/bastion, commit b1f09f8 (main, PR #42 a #62)
+Fecha: 04/12/2026
+Código: Arclyne/bastion, commit 1ada119 (main, hasta el PR #73, del 03/12/2026)
 Entorno: Windows 11, .NET SDK 10.0.400
 
 Comando, desde la raíz de Arclyne/bastion:
   dotnet test tests/Bastion.Client.Tests/Bastion.Client.Tests.csproj --filter "FullyQualifiedName~TestStrings"
 
 Salida:
-  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_HasNoBrokenCharacters(cultureName: "es-MX") [182 ms]
-  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_HasNoBrokenCharacters(cultureName: "") [1 ms]
-  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_SpanishCulture_KeepsEveryPlaceholder [2 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_SpanishCulture_TranslatesEveryKey [30 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_SpanishCulture_KeepsEveryPlaceholder [4 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_HasNoBrokenCharacters(cultureName: "es-MX") [< 1 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_HasNoBrokenCharacters(cultureName: "") [< 1 ms]
   Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_UsesOnlyFontCharacters(cultureName: "es-MX") [1 ms]
   Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_UsesOnlyFontCharacters(cultureName: "") [< 1 ms]
-  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_SpanishCulture_TranslatesEveryKey [10 ms]
   Total tests: 6
        Passed: 6
-  Total time: 3,2 s
+  Total time: 1,7 s
 
 Qué comprueba cada prueba (tests/Bastion.Client.Tests/Localization/TestStrings.cs):
   - TranslatesEveryKey: Strings.es-MX.resx tiene exactamente las claves de Strings.resx,
@@ -28,8 +28,7 @@ Qué comprueba cada prueba (tests/Bastion.Client.Tests/Localization/TestStrings.
   - UsesOnlyFontCharacters, en en-US y en es-MX: todo texto usa solo caracteres ASCII
     imprimibles y de Latin-1, los únicos que dibuja la fuente del cliente.
 
-Al compilar, NuGet avisa de vulnerabilidades conocidas en System.Security.Cryptography.Pkcs
-10.0.12 y System.Security.Cryptography.Xml 10.0.12 (R-08).
+Con b1f09f8, el 30/11/2026, pasaban las mismas seis pruebas.
 
 Fuera de esta evidencia: que cada texto visible salga de los recursos y no esté escrito en
 el código, los textos del correo (VerificationEmailTexts.resx, en C-08) y agregar un idioma
