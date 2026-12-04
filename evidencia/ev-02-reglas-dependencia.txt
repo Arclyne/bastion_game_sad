@@ -1,20 +1,20 @@
 EV-02 · Comprobación de conformidad de las reglas de dependencia (sección 4.3)
-Fecha: 01/12/2026
+Fecha: 03/12/2026
 Código: Arclyne/bastion, commit b1f09f8 (main, PR #42 a #62)
-Comando, desde la raíz de este repositorio:
+Comando, desde la raíz de Arclyne/bastion_game_sad:
   python evidencia/reglas_dependencia.py RUTA_DEL_REPOSITORIO_BASTION
 Código de salida: 1 (dos reglas fallan)
 
 Salida:
-Regla 1 · C-05 no depende de nada: PASA
-Regla 2 · C-02 no depende de ningún módulo de Bastión: PASA
-Regla 3 · C-04 depende solo de C-05 y de log4net: FALLA (4)
+Regla 1 · C-05 no se comunica con ningún otro componente: PASA
+Regla 2 · C-02 solo lo usan C-03 y C-09: PASA
+Regla 3 · C-04 recibe solo de C-03 y sale solo por sus puertos: FALLA (4)
     - MatchCloser.cs lee el reloj o genera azar (Guid.NewGuid)
     - ProfilePhotoService.cs lee el reloj o genera azar (Guid.NewGuid)
     - ILoginService.cs usa criptografía (System.Security.Cryptography)
     - ITwoFactorSettingsService.cs usa criptografía (System.Security.Cryptography)
-Regla 4 · Los adaptadores conducidos dependen del núcleo, y nunca al revés: PASA
-Regla 5 · C-03 es la raíz de composición y no usa tipos de acceso a datos: FALLA (26)
+Regla 4 · C-06 y C-08 solo atienden a C-04, por sus puertos: PASA
+Regla 5 · C-03 solo registra a C-06 y C-08, y no usa sus tipos de acceso a datos: FALLA (26)
     - AccountService.cs usa Microsoft.EntityFrameworkCore
     - AccountService.cs usa System.Data.Common
     - AccountSettingsService.cs usa Microsoft.EntityFrameworkCore
@@ -41,10 +41,10 @@ Regla 5 · C-03 es la raíz de composición y no usa tipos de acceso a datos: FA
     - RoomInvitationService.cs usa System.Data.Common
     - RoomService.cs usa System.Data.Common
     - SessionService.cs usa System.Data.Common
-Regla 6 · C-01 depende solo de C-09 y C-05: PASA
-Regla 7 · C-09 usa C-02 como referencia privada: PASA
-Regla 8 · Solo C-06 se conecta a C-07: PASA
-Regla 9 · Las pruebas del núcleo no usan C-06 ni C-07: PASA
+Regla 6 · C-01 solo se comunica con C-09: PASA
+Regla 7 · C-09 es la única vía entre el cliente y el servidor: PASA
+Regla 8 · Solo C-06 se comunica con C-07: PASA
+Regla 9 · Las pruebas del núcleo no llegan a C-06, a C-07 ni a la red: PASA
 Resultado: 7 de 9 reglas pasan.
 
 Lectura: la regla 3 falla porque MatchCloser y ProfilePhotoService generan identificadores con
