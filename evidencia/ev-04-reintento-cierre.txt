@@ -1,0 +1,32 @@
+EV-04 · Prueba en vivo del reintento del cierre de partida
+Fecha de la prueba: 29/11/2026
+Registro: memoria compartida del equipo (bastion-memory), nota de la decisión «el cierre que
+falla se reintenta», escrita el mismo día por quien hizo la prueba. Este archivo resume esa
+nota; la prueba no se repitió para este documento y no se guardó la salida del log.
+Código: Arclyne/bastion, rama main del 29/11/2026 (la nota no anota el commit).
+Entorno: la Mac de Angel, con el servidor (Bastion.Server.Host), SQL Server en Docker y dos
+clientes.
+
+Pasos y resultado:
+  1. Se metió en la base una partida privada con el reloj agotado y una restricción temporal en
+     la tabla de partidas que impedía guardarla como terminada.
+  2. El vigilante del reloj la cerró por tiempo y el cierre falló. El log del servidor mostró un
+     solo ERROR, con su identificador de incidencia, y los reintentos a los 1, 2, 4, 8 y 16 s y
+     después cada minuto.
+  3. Con SQL Server detenido (docker stop), los reintentos fallaron por red y el servidor siguió
+     en ejecución.
+  4. Al volver SQL Server y quitar la restricción, el noveno reintento cerró la partida por
+     tiempo, con el fin en el instante en que se agotó el reloj, sin reiniciar el servidor.
+  5. Con el juego abierto, en otra partida privada entre dos cuentas de prueba y con el cierre
+     bloqueado, el jugador que abandonó vio «No se pudo cerrar la partida. Inténtalo de nuevo.»;
+     su jugada siguiente se rechazó (en el log: refused… Operation=MovePawn). Al quitar el
+     bloqueo, el siguiente reintento cerró la partida y los dos clientes recibieron su resultado
+     (Derrota y ¡Victoria!).
+
+Qué muestra: un cierre que falla no deja resultados a medias, ninguna operación entra en la
+partida mientras espera (MatchGate) y el cierre se guarda cuando vuelve la base, mientras el
+servidor siga en ejecución (QAS-06, ASR-05, ADR-012).
+
+Fuera de esta evidencia: un reinicio del servidor antes del reintento, que pierde el resultado
+(ADR-012), y el identificador de incidencia en pantalla: el cliente no lo muestra, solo queda en
+el motivo de la falla y en logs/server.log.
