@@ -1,33 +1,54 @@
 EV-02 · Comprobación de conformidad de las reglas de dependencia (sección 4.3)
-Fecha: 25/11/2026
-Código: Arclyne/bastion, commit 63beca6 (PR #41)
+Fecha: 01/12/2026
+Código: Arclyne/bastion, commit b1f09f8 (main, PR #42 a #62)
 Comando, desde la raíz de este repositorio:
   python evidencia/reglas_dependencia.py RUTA_DEL_REPOSITORIO_BASTION
-Código de salida: 1 (una regla falla)
+Código de salida: 1 (dos reglas fallan)
 
 Salida:
 Regla 1 · C-05 no depende de nada: PASA
 Regla 2 · C-02 no depende de ningún módulo de Bastión: PASA
-Regla 3 · C-04 depende solo de C-05 y de log4net: PASA
+Regla 3 · C-04 depende solo de C-05 y de log4net: FALLA (4)
+    - MatchCloser.cs lee el reloj o genera azar (Guid.NewGuid)
+    - ProfilePhotoService.cs lee el reloj o genera azar (Guid.NewGuid)
+    - ILoginService.cs usa criptografía (System.Security.Cryptography)
+    - ITwoFactorSettingsService.cs usa criptografía (System.Security.Cryptography)
 Regla 4 · Los adaptadores conducidos dependen del núcleo, y nunca al revés: PASA
-Regla 5 · C-03 es la raíz de composición y no usa tipos de acceso a datos: FALLA (13)
+Regla 5 · C-03 es la raíz de composición y no usa tipos de acceso a datos: FALLA (26)
     - AccountService.cs usa Microsoft.EntityFrameworkCore
     - AccountService.cs usa System.Data.Common
+    - AccountSettingsService.cs usa Microsoft.EntityFrameworkCore
+    - AccountSettingsService.cs usa System.Data.Common
+    - TwoFactorService.cs usa Microsoft.EntityFrameworkCore
+    - TwoFactorService.cs usa System.Data.Common
     - ChatService.cs usa System.Data.Common
     - FriendPresenceReporter.cs usa Microsoft.EntityFrameworkCore
     - FriendPresenceReporter.cs usa System.Data.Common
     - FriendshipService.cs usa Microsoft.EntityFrameworkCore
     - FriendshipService.cs usa System.Data.Common
+    - LeaderboardService.cs usa System.Data.Common
     - MatchService.cs usa System.Data.Common
+    - MatchHistoryService.cs usa System.Data.Common
     - MatchmakingService.cs usa System.Data.Common
     - ConversationService.cs usa Microsoft.EntityFrameworkCore
     - ConversationService.cs usa System.Data.Common
+    - ProfileService.cs usa Microsoft.EntityFrameworkCore
+    - ProfileService.cs usa System.Data.Common
+    - RegistrationService.cs usa Microsoft.EntityFrameworkCore
+    - RegistrationService.cs usa System.Data.Common
+    - ReportService.cs usa Microsoft.EntityFrameworkCore
+    - ReportService.cs usa System.Data.Common
+    - RoomInvitationService.cs usa System.Data.Common
     - RoomService.cs usa System.Data.Common
     - SessionService.cs usa System.Data.Common
 Regla 6 · C-01 depende solo de C-09 y C-05: PASA
 Regla 7 · C-09 usa C-02 como referencia privada: PASA
 Regla 8 · Solo C-06 se conecta a C-07: PASA
 Regla 9 · Las pruebas del núcleo no usan C-06 ni C-07: PASA
-Resultado: 8 de 9 reglas pasan.
+Resultado: 7 de 9 reglas pasan.
 
-Lectura: la regla 5 falla en nueve archivos de C-03 (cuatro usan EF Core y nueve System.Data.Common); es el riesgo R-11.
+Lectura: la regla 3 falla porque MatchCloser y ProfilePhotoService generan identificadores con
+Guid.NewGuid, e ILoginService e ITwoFactorSettingsService citan CryptographicException de
+System.Security.Cryptography en su documentación: el puerto deja pasar la falla del adaptador
+(R-19). La regla 5 falla en 17 archivos de C-03, las 16 fachadas y FriendPresenceReporter, con
+26 usos de EF Core o System.Data.Common (R-11). En 63beca6, el 25/11/2026, pasaban 8 de 9.
