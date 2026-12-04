@@ -1,0 +1,36 @@
+EV-03 · Traducciones del cliente en en-US y es-MX
+Fecha: 03/12/2026
+Código: Arclyne/bastion, commit b1f09f8 (main, PR #42 a #62)
+Entorno: Windows 11, .NET SDK 10.0.400
+
+Comando, desde la raíz de Arclyne/bastion:
+  dotnet test tests/Bastion.Client.Tests/Bastion.Client.Tests.csproj --filter "FullyQualifiedName~TestStrings"
+
+Salida:
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_HasNoBrokenCharacters(cultureName: "es-MX") [182 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_HasNoBrokenCharacters(cultureName: "") [1 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_SpanishCulture_KeepsEveryPlaceholder [2 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_UsesOnlyFontCharacters(cultureName: "es-MX") [1 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_AnyLanguage_UsesOnlyFontCharacters(cultureName: "") [< 1 ms]
+  Passed Bastion.Client.Tests.Localization.TestStrings.GetResourceSet_SpanishCulture_TranslatesEveryKey [10 ms]
+  Total tests: 6
+       Passed: 6
+  Total time: 3,2 s
+
+Qué comprueba cada prueba (tests/Bastion.Client.Tests/Localization/TestStrings.cs):
+  - TranslatesEveryKey: Strings.es-MX.resx tiene exactamente las claves de Strings.resx,
+    ni una más ni una menos, salvo cuatro que no se traducen (AppName, AppVersionFormat,
+    LanguageNameEnglish y LanguageNameSpanish). Hoy son 669 claves en en-US y 665 en es-MX.
+  - KeepsEveryPlaceholder: cada texto en es-MX conserva los marcadores {0}, {1}... de su
+    texto en en-US.
+  - HasNoBrokenCharacters, en en-US y en es-MX: ningún texto tiene caracteres rotos por una
+    mala codificación (U+FFFD, Ã, Â, â€).
+  - UsesOnlyFontCharacters, en en-US y en es-MX: todo texto usa solo caracteres ASCII
+    imprimibles y de Latin-1, los únicos que dibuja la fuente del cliente.
+
+Al compilar, NuGet avisa de vulnerabilidades conocidas en System.Security.Cryptography.Pkcs
+10.0.12 y System.Security.Cryptography.Xml 10.0.12 (R-08).
+
+Fuera de esta evidencia: que cada texto visible salga de los recursos y no esté escrito en
+el código, los textos del correo (VerificationEmailTexts.resx, en C-08) y agregar un idioma
+sin cambiar código, que hoy no se cumple (R-23).
