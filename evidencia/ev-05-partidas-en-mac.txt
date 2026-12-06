@@ -1,0 +1,28 @@
+EV-05 · Partidas en vivo con cuatro clientes en macOS
+Fecha de la prueba: 30/11/2026
+Registro: memoria compartida del equipo (bastion-memory): la bitácora de Angel del 30/11/2026 y
+las notas de avance de las tareas que prueban los strikes y la búsqueda clasificatoria, escritas
+el mismo día. Este archivo resume esas notas; la prueba no se repitió para este documento.
+Código: Arclyne/bastion, commit f7aa741 (main del 30/11/2026).
+Entorno: la Mac de Angel (Apple silicon), con el servidor (Bastion.Server.Host), SQL Server en
+Docker y cuatro clientes. No se midieron tiempos.
+
+Resultado:
+  - Los tres strikes de CU-27, de punta a punta. Strike 1: sanción de chat de 24 horas, y el chat
+    avisa que el jugador está silenciado; un segundo reporte en la misma sala responde «Ya lo
+    reportaste». Strike 2: suspensión de 7 días; la sesión se cierra por la sanción y el inicio
+    de sesión queda bloqueado, y al vencer, el inicio de sesión la levanta. Strike 3: veto
+    permanente; la cuenta queda vetada, la bitácora de moderación se escribe y los reportes
+    quedan atendidos con su sanción. Sin errores en el log.
+  - La búsqueda clasificatoria por modo y reloj. Con Clásico 3, Clásico 5 y Rápida 3 en cola
+    nadie se emparejó, y Clásico 3 con Clásico 3 se emparejó al momento (elo +15 y −15). El modo
+    de cuatro esperó a los cuatro jugadores y al terminar cambiaron los cuatro elos (+16, +5, −6
+    y −15).
+
+Qué muestra: el servidor, SQL Server y el cliente corren en macOS con Apple silicon (ASR-03,
+ADR-002, ADR-003, ADR-005, ADR-007); en Windows corrieron EV-01 y EV-03. Una sanción de cuenta
+cierra las sesiones del sancionado aunque esté conectado (ASR-01, ADR-013).
+
+Fuera de esta evidencia: jugar con un cliente de un sistema contra un servidor que corre en el
+otro (QAS-08), los tiempos de SQL Server bajo Rosetta (R-03), el límite de reportes por periodo
+y que un invitado no vea la opción de reportar.

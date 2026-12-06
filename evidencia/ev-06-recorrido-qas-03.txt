@@ -1,0 +1,53 @@
+EV-06 · Recorrido de QAS-03 sobre V-06 (revisión por escenario)
+Código revisado: Arclyne/bastion, commit 1ada119 (main, hasta el PR #73, del 03/12/2026)
+Vista: V-06 «Hacer una jugada», pasos 1 a 27
+
+Escenario: un jugador confirma una jugada válida en su turno, con 20 partidas simultáneas en el
+servidor. El 95 % de las jugadas debe llegar al cliente de cada participante en menos de 500 ms
+(QAS-03, ASR-02). Este recorrido no mide tiempos: dice por dónde pasa la jugada y qué puede
+retrasarla.
+
+Recorrido, paso a paso:
+  1. C-01 marca las casillas alcanzables con las reglas de C-05, sin ir al servidor (pasos 1 y 2).
+  2. C-09 envía MovePawn a C-03 por net.tcp con TLS (pasos 3 y 4).
+  3. C-03 toma el candado de esa partida con IMatchGate.Run(matchId, ...) (paso 5).
+     Archivo: src/Bastion.Server.Host/Matches/MatchService.cs, método TranslateMatchFailures.
+     El candado envuelve toda la operación: validar, guardar y avisar.
+  4. Con el candado tomado, C-04 lee en C-07 la sesión y la cuenta (paso 8), la partida con sus
+     participaciones y jugadas (paso 10) y el modo de juego (paso 13).
+     Archivos: Bastion.Server.Application/Sessions/SessionVerifier.cs (FindSessionAccount) y
+     Bastion.Server.Application/Matches/MatchMoveService.cs (FindPlayedMatch, FindBoardSize).
+  5. C-04 aplica las reglas de C-05 en memoria: reloj, turno, número de jugada y casillas
+     alcanzables (pasos 11, 14 y 15).
+  6. C-04 guarda la jugada en una sola escritura (paso 17, o paso 19 si la partida termina).
+     MatchMoveService.MovePawn llama a SaveAfterPawnMove antes de NotifyPawnMoved.
+  7. C-03 manda el aviso a cada participante, uno tras otro (pasos 20 y 21).
+     Archivo: Bastion.Server.Host/Sessions/NotificationChannelRegistry.cs (NotifyPlayers,
+     DeliverNotification). La operación ReceiveNotification es IsOneWay = true
+     (Bastion.Contracts/Notifications/INotificationCallback.cs): el servidor no espera a que el
+     cliente la procese.
+  8. El candado se suelta y C-03 responde a quien movió (paso 23).
+
+Lo que muestra:
+  - Los avisos llegan sin que el cliente pregunte, por el canal dúplex de cada cuenta. No hay
+    sondeo (ASR-02, ADR-002).
+  - Cada jugada se guarda antes de avisarse (ASR-05, TEN-06).
+  - El candado es por partida, y las fachadas son PerCall con ConcurrencyMode.Multiple: una
+    partida no espera a otra. Las 20 partidas del escenario solo compiten por C-07 y por el
+    procesador.
+
+Puntos sensibles para la medida de QAS-03:
+  - Cada jugada hace al menos cinco viajes a C-07, todos con el candado tomado: lee la sesión,
+    la cuenta, la partida y el modo de juego, cada uno en su consulta, y guarda la jugada.
+  - Los avisos salen uno tras otro y con el candado tomado. Un envío en una vía solo espera a que
+    el canal acepte el mensaje. Si el canal de un participante no lo acepta, la partida puede
+    quedar retenida hasta 10 s, el sendTimeout del enlace NotificationNetTcp
+    (Bastion.Server.Host/ServiceModel.config), y después ese canal se corta (V-08).
+  - La revisión del reloj de cada segundo toma el mismo candado y también consulta C-07.
+
+Resultado: la estructura permite cumplir QAS-03, pero el percentil 95 de 500 ms no se ha medido.
+El prototipo de carga de R-05 debe medir los viajes a C-07 y probar un cliente que no lee sus
+avisos.
+
+Fuera de esta evidencia: tiempos reales, TLS y la red del aula. Colocar un muro (CU-14) sigue los
+mismos pasos con PlaceWall y no se recorrió aparte.
