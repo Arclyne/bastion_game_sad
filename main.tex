@@ -159,7 +159,7 @@
   v0.8 & 01/12/2026 & Vistas de ejecución V-09 (inicio de sesión con segundo factor y verificación del token) y V-10 (sala privada hasta el inicio de la partida). Con ellas, cada interfaz crítica de 4.2 tiene su diagrama de secuencia. En 4.2, la interfaz 4 suma \texttt{CompleteLogIn} y el segundo factor, y la 3 dice que la sala pasa al siguiente miembro cuando sale el anfitrión.\\\hline
   v0.9 & 04/12/2026 & Alineación con el código de Arclyne/bastion del 03/12/2026. Los casos de uso se renumeran a los 27 de los requisitos. C-08 ya está construido, con el correo por SMTP y el segundo factor TOTP. Se agregan ADR-010 a ADR-015. La tabla 4.1 toma los recuentos del código, y 4.2 pasa a siete interfaces: se suman \texttt{IReportService} e \texttt{IRegistrationService}, y \texttt{ITwoFactorService} entra en la 4. V-01 a V-08 usan los diagramas de Enterprise Architect de la rama main de este repositorio, y cada ficha anota su desfase con el código. Se agrega V-11, de reportes y strikes. Cada referencia que podía leerse de dos formas nombra ahora su componente. EV-01 y EV-02 se regeneran (1\,308 pruebas y 7 de 9 reglas), y se agrega EV-03, de las traducciones del cliente. La tabla 4.3 pasa a reglas de comunicación entre componentes. El glosario suma «Base de datos» y «Código», y el código se cita por su fecha. Se cierran R-07 y R-14, se agregan R-16 a R-23, y R-08 queda sin paquetes vulnerables.\\\hline
   v0.10 & 04/12/2026 & Análisis de contexto completo, a partir del Hito 1. Hay seis ADR prioritarias: ADR-010 a ADR-012 pasan a complementarias, y ADR-013 atiende también ASR-04. La tabla 7.1 cita las mismas ADR que el índice, y EV-04 y EV-05 registran las pruebas en vivo del 29/11 y del 30/11/2026. La frontera (2.1) justifica cada elemento. Cada interesado dice cómo influye en la arquitectura, y cada preocupación, su consecuencia. Se suman las dependencias (DEP), CON-07, CON-12, las tensiones (2.7) y las preguntas abiertas (2.8). Cada escenario dice de dónde viene, por qué importa y cómo se comprueba. QAS-05, QAS-06 y QAS-12 pasan a Fiabilidad, y QAS-07, a Adecuación funcional. El árbol de utilidad justifica la importancia y la sensibilidad: QAS-04 pasa a (M, B), QAS-09 a (M, A) y QAS-11 a (A, M). Se registran las características descartadas. Cada ASR dice por qué es arquitectónico, ASR-02 limita los 500 ms a las jugadas y una tabla lleva de los drivers a los ASR. Se retiran STK-16, STK-18 y la condición del alojamiento en GitHub, que no cambiaban la arquitectura. QAS-09 y QAS-10 ya no nombran componentes, y las decisiones del equipo se citan sin sus claves internas.\\\hline
-  v0.11 & 04/12/2026 & Lenguaje de las secciones 1 a 7 revisado: oraciones más cortas, menos identificadores por oración, términos unificados y un glosario que explica las palabras técnicas. Cada ficha ADR dice en oraciones simples qué se gana y qué cuesta, y ADR-002 limita los 500 ms a las jugadas. Las interfaces de 4.2 y las reglas de 4.3 llevan número, porque el resto del documento las cita así. Se agregan TEN-09 (tiempo de inicio de sesión contra el costo del resumen de contraseñas), R-24 (el puerto del segundo factor solo sirve para TOTP) y la disponibilidad entre las características descartadas. QAS-02 mide solo la autenticidad, y QAS-06 ya no describe la solución. DEP-01, Q-05, ADR-014 y la tabla 7.1 dejan de contradecir a las decisiones y a las evidencias. Las funciones clave y la tabla de drivers dicen qué ASR alimentan, y el índice de decisiones explica su orden. V-09, V-10 y V-11 pasan de TikZ a Enterprise Architect, con los mismos pasos y fragmentos. Vuelven los drivers del Hito 1 (DRV-01 a DRV-08) y se agrega DRV-09. EV-06 recorre QAS-03 sobre V-06. Se retiran STK-19, CRN-25 y DEP-08, y se agrega CRN-27, la portabilidad que pide STK-07. Trabajar en macOS y en Windows queda como condición del equipo, no como restricción.\\\hline
+  v0.11 & 04/12/2026 & Lenguaje de las secciones 1 a 7 revisado: oraciones más cortas, menos identificadores por oración, términos unificados y un glosario que explica las palabras técnicas. Cada ficha ADR dice en oraciones simples qué se gana y qué cuesta, y ADR-002 limita los 500 ms a las jugadas. Las interfaces de 4.2 y las reglas de 4.3 llevan número, porque el resto del documento las cita así. Se agregan TEN-09 (tiempo de inicio de sesión contra el costo del resumen de contraseñas), R-24 (el puerto del segundo factor solo sirve para TOTP) y la disponibilidad entre las características descartadas. QAS-02 mide solo la autenticidad, y QAS-06 ya no describe la solución. DEP-01, Q-05, ADR-014 y la tabla 7.1 dejan de contradecir a las decisiones y a las evidencias. Las funciones clave y la tabla de drivers dicen qué ASR alimentan, y el índice de decisiones explica su orden. V-09, V-10 y V-11 pasan de TikZ a Enterprise Architect, con los mismos pasos y fragmentos. Vuelven los drivers del Hito 1 (DRV-01 a DRV-08) y se agrega DRV-09. EV-06 recorre QAS-03 sobre V-06. Se retiran STK-19, CRN-25 y DEP-08, y se agrega CRN-27, la portabilidad que pide STK-07. Trabajar en macOS y en Windows queda como condición del equipo, no como restricción. Se agrega el anexo A, con capturas del juego en ejecución.\\\hline
 \end{xltabular}
 
 \subsection{Resumen de la arquitectura}
@@ -1319,7 +1319,68 @@ Quien implemente parte del código de Arclyne/bastion del 03/12/2026, el mismo c
 % =====================================================================
 \section*{Anexos}
 \hint{Opcionales y sólo para material extenso. Una decisión nueva no puede aparecer únicamente en un anexo.}
-No hay anexos. Los scripts y las salidas de las evidencias están en la carpeta \texttt{evidencia/} del repositorio de este documento.
+Los scripts y las salidas de las evidencias están en la carpeta \texttt{evidencia/} del repositorio de este documento.
+
+\subsection*{A. Bastión en ejecución}
+Estas capturas muestran el juego funcionando. Se tomaron con el servidor (C-03) y la base de datos (C-07) en un mismo equipo, y con dos clientes (C-01) que usan las cuentas de prueba pedro\_peon y marta\_muros. Siguen una partida clasificatoria de principio a fin: inicio de sesión, menú, búsqueda de rival, jugadas con muros y chat, y el cierre por abandono. Este anexo no agrega decisiones.
+
+El cliente y el servidor son los del código del 04/12/2026, un día posterior al que revisa este documento. Ese día entraron, entre otros cambios, el nuevo estilo de las pantallas de inicio de sesión y registro, los avatares en el menú y el ranking, y un límite de mensajes seguidos en el chat. Las vistas y las tablas siguen describiendo el código del 03/12/2026.
+
+\medskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/01-inicio-sesion.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-01 · Iniciar sesión.} Pantalla de inicio de sesión del cliente (C-01) con la cuenta de prueba pedro\_peon. La contraseña se oculta mientras se escribe. Es el primer paso de V-09 (CU-01).}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/02-menu-principal.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-02 · Menú principal.} Lo que ve el jugador al entrar. Desde aquí busca una partida clasificatoria (CU-09), crea una sala privada o se une a una con su código (CU-10 a CU-12), y abre el ranking, el chat, los amigos y los ajustes.}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/03-ranking.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-03 · Ranking.} Ranking global del modo clásico, con la posición de marta\_muros al pie (CU-25). Se puede ver por modo, solo entre amigos y buscar a un jugador.}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/04-buscar-partida.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-04 · Elegir modo y reloj.} Antes de buscar rival, el jugador elige el modo (clásico, cuatro jugadores o rápida) y el reloj de cada jugador (CU-09).}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/05-buscando-rival.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-05 · Buscando rival.} marta\_muros espera en la cola de emparejamiento, que vive en la memoria del núcleo del servidor (C-04). Puede cancelar la búsqueda mientras espera (CU-09, V-05).}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/06-vs.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-06 · Partida encontrada.} El servidor juntó a los dos jugadores. Antes de abrir el tablero, el cliente muestra el modo, a cada jugador con su elo y una cuenta regresiva (V-05).}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/07-partida.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-07 · Partida en curso.} Tablero desde el lado de pedro\_peon, el peón rojo, después de tres jugadas por jugador. Cada uno colocó un muro. A la izquierda están los relojes y los muros que le quedan a cada jugador. A la derecha está el chat de la partida (CU-13, CU-14, CU-20, V-06).}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/08-colocar-muro.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-08 · Colocar un muro.} marta\_muros elige el surco frente al peón de pedro\_peon. El muro se queda en el tablero solo cuando el jugador confirma y el servidor acepta la jugada (CU-14, V-06).}
+\end{minipage}
+\par\bigskip
+\needspace{0.62\linewidth}
+\noindent\begin{minipage}{\linewidth}\centering
+{\setlength{\fboxsep}{0pt}\fcolorbox{black!25}{white}{\includegraphics[width=0.8\linewidth]{capturas/09-resultado.png}}}\par\smallskip
+\parbox{0.8\linewidth}{\small\textbf{A-09 · Fin de la partida.} pedro\_peon abandonó, y marta\_muros ve su victoria. La pantalla muestra el resultado de cada jugador, el cambio de elo y un resumen de la partida (CU-17, CU-18).}
+\end{minipage}
+\par\bigskip
 
 \newpage
 
